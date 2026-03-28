@@ -22,8 +22,8 @@ class CharacterRepositoryImp implements CharacterRepository {
   final CharacterLocalDataSource localDataSource;
 
   @override
-  Result<List<Character>> getCharacters({int page = 1}) {
-    return apiRequest.performRequest(
+  Result<List<Character>> getCharacters({int page = 1}) async {
+    final result = await apiRequest.performRequest<List<Character>>(
       url: ApiUrls.character,
       method: HttpMethod.get,
       params: {'page': page},
@@ -40,6 +40,22 @@ class CharacterRepositoryImp implements CharacterRepository {
         }).toList();
       },
     );
+
+    if (result.isLeft()) {
+      if (page == 1) {
+        final cached = await localDataSource.getCachedCharacters();
+        if (cached.isNotEmpty) {
+          return Right(cached.map((m) {
+            final override = localDataSource.getOverrideSync(m.id);
+            return (override ?? m).toEntity(
+                isFavorite: localDataSource.isFavorite(m.id));
+          }).toList());
+        }
+      }
+      return result;
+    }
+
+    return result;
   }
 
   @override

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../../core/app/app_dependency.dart';
 import '../../domain/entities/character.dart';
 import '../cubit/character_detail_cubit.dart';
@@ -80,9 +81,12 @@ class _CharacterDetailScreenState extends State<CharacterDetailScreen> {
                     ),
                   ],
                   flexibleSpace: FlexibleSpaceBar(
-                    background: Image.network(c.image, fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) =>
-                            Container(color: const Color(0xFF222222))),
+                    background: CachedNetworkImage(
+                      imageUrl: c.image,
+                      fit: BoxFit.cover,
+                      errorWidget: (context, url, error) =>
+                          Container(color: const Color(0xFF222222)),
+                    ),
                   ),
                 ),
                 SliverToBoxAdapter(

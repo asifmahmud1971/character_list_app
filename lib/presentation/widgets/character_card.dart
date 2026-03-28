@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../../domain/entities/character.dart';
 
 class CharacterCard extends StatelessWidget {
@@ -38,12 +39,12 @@ class CharacterCard extends StatelessWidget {
                 topLeft: Radius.circular(16.r),
                 bottomLeft: Radius.circular(16.r),
               ),
-              child: Image.network(
-                character.image,
+              child: CachedNetworkImage(
+                imageUrl: character.image,
                 width: 120.w,
                 height: 120.h,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
+                errorWidget: (context, url, error) =>
                     Container(width: 120.w, height: 120.h, color: Colors.grey[200]),
               ),
             ),

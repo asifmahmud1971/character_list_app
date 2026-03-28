@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../../core/app/app_dependency.dart';
 import '../../domain/entities/character.dart';
 import '../cubit/character_list_cubit.dart';
@@ -27,7 +28,7 @@ class _CharacterListScreenState extends State<CharacterListScreen> {
 
   void _onScroll() {
     if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 300) {
+        _scrollController.position.maxScrollExtent - 200) {
       _cubit.fetchCharacters();
     }
   }
@@ -45,16 +46,10 @@ class _CharacterListScreenState extends State<CharacterListScreen> {
       child: Scaffold(
         backgroundColor: const Color(0xFF111111),
         appBar: AppBar(
-          backgroundColor: const Color(0xFF111111),
+          title: const Text('Characters',
+              style: TextStyle(fontWeight: FontWeight.bold)),
+          backgroundColor: Colors.transparent,
           elevation: 0,
-          title: Text(
-            'Characters',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 28.sp,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
           actions: [
             Padding(
               padding: EdgeInsets.only(right: 16.w),
@@ -64,28 +59,29 @@ class _CharacterListScreenState extends State<CharacterListScreen> {
         ),
         body: BlocBuilder<CharacterListCubit, CharacterListState>(
           builder: (context, state) {
-            // Initial / first load
-            if (state.status == CharacterListStatus.loading &&
-                state.characters.isEmpty) {
+            if (state.status == CharacterListStatus.initial) {
               return const Center(
-                child: CircularProgressIndicator(color: Color(0xFF7B61FF)),
-              );
+                  child: CircularProgressIndicator(color: Color(0xFF7B61FF)));
             }
 
-            // Error with no cached data
             if (state.status == CharacterListStatus.error &&
                 state.characters.isEmpty) {
               return Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    const Icon(Icons.wifi_off, size: 60, color: Colors.grey),
+                    const SizedBox(height: 16),
+                    const Text('Network Error',
+                        style: TextStyle(color: Colors.white, fontSize: 18)),
+                    const SizedBox(height: 8),
                     Text(state.error ?? 'Something went wrong',
-                        style: const TextStyle(color: Colors.white70)),
-                    SizedBox(height: 16.h),
+                        style: const TextStyle(color: Colors.grey)),
+                    const SizedBox(height: 16),
                     ElevatedButton(
-                      onPressed: _cubit.fetchCharacters,
                       style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF7B61FF)),
+                      onPressed: () => _cubit.fetchCharacters(),
                       child: const Text('Retry'),
                     ),
                   ],
@@ -98,7 +94,7 @@ class _CharacterListScreenState extends State<CharacterListScreen> {
               onRefresh: _cubit.refreshCharacters,
               child: GridView.builder(
                 controller: _scrollController,
-                padding: EdgeInsets.all(8.w),
+                padding: EdgeInsets.all(12.w),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
                   crossAxisSpacing: 6.w,
@@ -109,9 +105,9 @@ class _CharacterListScreenState extends State<CharacterListScreen> {
                     (state.hasReachedMax ? 0 : 1),
                 itemBuilder: (context, index) {
                   if (index >= state.characters.length) {
-                    return const Center(
+                    return Center(
                       child: Padding(
-                        padding: EdgeInsets.all(16),
+                        padding: EdgeInsets.all(16.w),
                         child: CircularProgressIndicator(
                             color: Color(0xFF7B61FF)),
                       ),
@@ -140,10 +136,10 @@ class _CharacterListScreenState extends State<CharacterListScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Expanded(
-                              child: Image.network(
-                                character.image,
+                              child: CachedNetworkImage(
+                                imageUrl: character.image,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) =>
+                                errorWidget: (context, url, error) =>
                                     Container(color: const Color(0xFF222222)),
                               ),
                             ),

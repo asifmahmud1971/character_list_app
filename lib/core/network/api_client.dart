@@ -34,7 +34,11 @@ class ApiClient {
         onRequest: (options, handler) async {
           if (!await _internetConnectionChecker.hasInternetConnection()) {
             log("No internet connection available.");
-            return;
+            return handler.reject(DioException(
+              requestOptions: options,
+              type: DioExceptionType.connectionError,
+              error: 'No internet connection',
+            ));
           }
 
           final headers = await _buildHeaders();
@@ -137,7 +141,7 @@ class InternetConnectionChecker {
   Future<bool> hasInternetConnection() async {
     final connectivityResult = await Connectivity().checkConnectivity();
 
-    if (connectivityResult == ConnectivityResult.none) {
+    if (connectivityResult.contains(ConnectivityResult.none)) {
       return false;
     }
 
